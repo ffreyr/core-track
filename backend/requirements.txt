@@ -7,6 +7,7 @@ uvicorn[standard]==0.54.0   # ASGI server with auto-reload and fast event loop
 SQLAlchemy==2.1.4           # ORM / SQLite access
 pydantic==2.13.5            # Request/response validation
 pydantic-settings==2.15.0   # Typed settings from env vars and .env
+tzdata==2026.6; sys_platform == "win32"  # Windows ships no IANA time zone database
 
 # --- Development / testing --------------------------------------------------
 pytest==9.1.1

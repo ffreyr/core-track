@@ -3,8 +3,8 @@
  *
  * Inside Tauri the window is transparent and macOS draws a native frosted
  * "HUD" background (windowEffects in tauri.conf.json), so the page itself
- * stays transparent and only adds a light tint. In a plain browser (no
- * native blur) `.widget:not(.is-native)` falls back to a solid card.
+ * stays transparent and only adds a light tint. On Windows and in a plain
+ * browser (no native blur) `.widget:not(.is-native)` falls back to a solid card.
  */
 
 html,

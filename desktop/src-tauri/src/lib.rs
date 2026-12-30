@@ -14,6 +14,10 @@
 //! * **Tray icon**: a monochrome template image in the menu bar.
 //!   Left-click toggles the widget; right-click (or Control-click) opens the
 //!   menu with *Show Main Window*, *Toggle Desktop Widget* and *Quit*.
+//! * **Bundled backend**: the Windows installer ships the FastAPI backend and
+//!   this shell starts it (see `backend.rs`). On macOS it runs separately.
+
+mod backend;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -81,10 +85,16 @@ fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
     let quit = MenuItem::with_id(app, "quit", "Quit Core-Track", true, Some("CmdOrCtrl+Q"))?;
     let menu = Menu::with_items(app, &[&show, &widget, &separator, &quit])?;
 
+    // macOS: a black-on-transparent glyph, tinted by the system to match the
+    // menu bar. Elsewhere nothing tints it and it would vanish on a dark
+    // taskbar, so use the full-colour app icon.
+    #[cfg(target_os = "macos")]
+    let icon = tauri::include_image!("./icons/tray-template.png");
+    #[cfg(not(target_os = "macos"))]
+    let icon = tauri::include_image!("./icons/32x32.png");
+
     TrayIconBuilder::with_id("core-track")
-        // Black-on-transparent glyph; as a template image macOS tints it
-        // to match light/dark menu bars automatically.
-        .icon(tauri::include_image!("./icons/tray-template.png"))
+        .icon(icon)
         .icon_as_template(true)
         .tooltip("Core-Track")
         .menu(&menu)
@@ -125,10 +135,22 @@ fn open_main_window(app: AppHandle) {
 /// project is ever built for iOS/Android through Tauri.
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let app = tauri::Builder::default()
+    let builder = tauri::Builder::default();
+
+    // Must be the first plugin registered so a second launch exits early.
+    #[cfg(windows)]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        show_main_window(app);
+    }));
+
+    let app = builder
         .invoke_handler(tauri::generate_handler![open_main_window])
         .setup(|app| {
             setup_tray(app.handle())?;
+            // A failed start is not fatal: the UI shows its offline state.
+            if let Err(error) = backend::start(app.handle()) {
+                eprintln!("could not start the bundled backend: {error}");
+            }
             Ok(())
         })
         .on_window_event(|window, event| {

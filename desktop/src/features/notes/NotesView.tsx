@@ -28,6 +28,7 @@ import { Icon } from "../../components/Icon";
 import { useApiAction, useApiQuery } from "../../hooks/useApi";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { broadcastDataChanged } from "../../lib/desktopBridge";
+import { isMac } from "../../lib/platform";
 import { useToast } from "../../state/toasts";
 
 /** Delay between the last keystroke and the autosave. */
@@ -361,7 +362,7 @@ export function NotesView() {
           </span>
         </div>
         <div className="toolbar__group">
-          <button type="button" className="button button--primary" onClick={startNewNote} title="New note (⌥⌘N)">
+          <button type="button" className="button button--primary" onClick={startNewNote} title={`New note (${isMac ? "⌥⌘N" : "Ctrl+Alt+N"})`}>
             <Icon name="plus" size={14} />
             New note
           </button>
@@ -377,7 +378,7 @@ export function NotesView() {
             <input
               ref={searchInputRef}
               type="search"
-              placeholder="Search notes  ⌘K"
+              placeholder={`Search notes  ${isMac ? "⌘K" : "Ctrl+K"}`}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               onKeyDown={(event) => {

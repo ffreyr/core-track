@@ -24,6 +24,7 @@ import { TasksBoard } from "./features/tasks/TasksBoard";
 import { useLocalStorage } from "./hooks/useLocalStorage";
 import { parseIsoDate, toIsoDate, today } from "./lib/dates";
 import { inDesktopApp } from "./lib/desktopBridge";
+import { isMac } from "./lib/platform";
 import { PreferencesProvider, usePreferences } from "./state/preferences";
 import { DataSyncProvider } from "./state/sync";
 import { ToastProvider } from "./state/toasts";
@@ -39,7 +40,7 @@ function sanitizeTab(stored: unknown): Tab {
  * Inside the macOS app the main window uses an overlay title bar
  * (tauri.conf.json), so the layout must leave room for the traffic lights.
  */
-const nativeTitleBar = inDesktopApp && navigator.userAgent.includes("Mac");
+const nativeTitleBar = inDesktopApp && isMac;
 
 /** Everything inside the providers. */
 function Shell() {

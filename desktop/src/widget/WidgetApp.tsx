@@ -38,11 +38,15 @@ import { useTodaySnapshot } from "../hooks/useTodaySnapshot";
 import { diffInDays, formatShortDay, parseIsoDate } from "../lib/dates";
 import { hideCurrentWindow, inDesktopApp, openMainWindow } from "../lib/desktopBridge";
 import { SCOPE_META } from "../lib/labels";
+import { isMac } from "../lib/platform";
 import { formatClock, formatDuration } from "../lib/duration";
 import { formatMoney } from "../lib/money";
 import { formatTaskTime } from "../lib/taskTime";
 import { usePreferences } from "../state/preferences";
 import { useSyncStatus } from "../state/sync";
+
+/** Only macOS draws the frosted window background; elsewhere use a solid card. */
+const hasNativeBlur = inDesktopApp && isMac;
 
 const HEALTH_LABEL = { "on-track": "On track", tight: "Tight", over: "Over budget" } as const;
 
@@ -89,7 +93,7 @@ export function WidgetApp() {
   const share = (value: number) => `${Math.min(100, Math.max(0, (value / scale) * 100))}%`;
 
   return (
-    <div className={inDesktopApp ? "widget is-native" : "widget"}>
+    <div className={hasNativeBlur ? "widget is-native" : "widget"}>
       <header className="widget__header" data-tauri-drag-region>
         <div className="widget__date" data-tauri-drag-region>
           <span className="widget__weekday" data-tauri-drag-region>
