@@ -15,7 +15,7 @@ permissions:
 jobs:
   test:
     name: Backend tests
-    runs-on: windows-latest
+    runs-on: windows-2022
     timeout-minutes: 15
     defaults:
       run:
@@ -31,7 +31,7 @@ jobs:
 
   installer:
     name: Installer
-    runs-on: windows-latest
+    runs-on: windows-2022
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
